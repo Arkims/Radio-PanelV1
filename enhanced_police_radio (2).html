@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Radio Polisi Enhanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .header {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #00ff00;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 8px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #003300, #006600);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #006600, #00aa00);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+
+        .quick-btns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .quick-btn {
+            background: linear-gradient(45deg, #330000, #660000);
+            border: 1px solid #ff6600;
+            color: #ff6600;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        .quick-btn:hover {
+            background: linear-gradient(45deg, #660000, #aa3300);
+        }
+
+        .emergency-btn {
+            background: linear-gradient(45deg, #660000, #990000) !important;
+            border: 1px solid #ff0000 !important;
+            color: #ff0000 !important;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.5; }
+        }
+
+        .output {
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .time {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #00ff00;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff00;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .tab.active {
+            background: rgba(0, 255, 0, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .preset-section {
+            margin: 10px 0;
+        }
+
+        .intel-btn {
+            background: linear-gradient(45deg, #4d0066, #7a0099) !important;
+            border: 1px solid #cc00ff !important;
+            color: #cc00ff !important;
+        }
+
+        .intel-btn:hover {
+            background: linear-gradient(45deg, #7a0099, #b300cc) !important;
+        }
+
+        .dispatch-message {
+            background: rgba(255, 165, 0, 0.1);
+            border-left: 3px solid #ffa500;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            color: #ffa500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="header">
+                <span class="status-indicator"></span>RADIO POLISI
+            </div>
+            
+            <div class="time" id="time">00:00:00</div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>BADGE</label>
+                    <input type="text" id="badge" class="form-control" placeholder="PD-1234">
+                </div>
+                <div class="form-group">
+                    <label>UNIT</label>
+                    <input type="text" id="unit" class="form-control" placeholder="ADAM-12">
+                </div>
+            </div>
+
+            <div class="row-3">
+                <div class="form-group">
+                    <label>WARNA</label>
+                    <input type="text" id="vehicleColor" class="form-control" placeholder="Hitam">
+                </div>
+                <div class="form-group">
+                    <label>TERSANGKA</label>
+                    <input type="number" id="suspects" class="form-control" placeholder="1" min="1" max="10">
+                </div>
+                <div class="form-group">
+                    <label>GENDER</label>
+                    <select id="gender" class="form-control">
+                        <option value="">Pilih</option>
+                        <option value="IC1 Male">IC1 Male</option>
+                        <option value="IC1 Female">IC1 Female</option>
+                        <option value="IC2 Male">IC2 Male</option>
+                        <option value="IC2 Female">IC2 Female</option>
+                        <option value="IC3 Male">IC3 Male</option>
+                        <option value="IC3 Female">IC3 Female</option>
+                        <option value="IC4 Male">IC4 Male</option>
+                        <option value="IC4 Female">IC4 Female</option>
+                        <option value="IC5 Male">IC5 Male</option>
+                        <option value="IC5 Female">IC5 Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>LOKASI</label>
+                    <input type="text" id="location" class="form-control" placeholder="Los Santos">
+                </div>
+                <div class="form-group">
+                    <label>KENDARAAN</label>
+                    <select id="vehicle" class="form-control">
+                        <option value="">Pilih Kendaraan</option>
+                        <option value="Alpha">Alpha</option>
+                        <option value="Banshee">Banshee</option>
+                        <option value="Buffalo">Buffalo</option>
+                        <option value="Bullet">Bullet</option>
+                        <option value="Cheetah">Cheetah</option>
+                        <option value="Comet">Comet</option>
+                        <option value="Euros">Euros</option>
+                        <option value="Infernus">Infernus</option>
+                        <option value="Phoenix">Phoenix</option>
+                        <option value="Super GT">Super GT</option>
+                        <option value="Turismo">Turismo</option>
+                        <option value="Elegy">Elegy</option>
+                        <option value="Flash">Flash</option>
+                        <option value="Jester">Jester</option>
+                        <option value="Sultan">Sultan</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('basic')">BASIC</div>
+                <div class="tab" onclick="switchTab('emergency')">EMERGENCY</div>
+                <div class="tab" onclick="switchTab('advanced')">ADVANCED</div>
+                <div class="tab" onclick="switchTab('intel')">INTEL</div>
+            </div>
+
+            <div id="basic" class="tab-content active">
+                <div class="quick-btns">
+                    <button class="quick-btn" onclick="addQuick('backup')">10-70 BACKUP</button>
+                    <button class="quick-btn" onclick="addQuick('pursuit')">10-57 PURSUIT</button>
+                    <button class="quick-btn" onclick="addQuick('traffic')">10-55 TRAFFIC</button>
+                    <button class="quick-btn" onclick="addQuick('status1')">STATUS 1</button>
+                    <button class="quick-btn" onclick="addQuick('status2')">STATUS 2</button>
+                    <button class="quick-btn" onclick="addQuick('break')">CODE-7</button>
+                    <button class="quick-btn" onclick="addQuick('teamup')">TEAM UP</button>
+                    <button class="quick-btn" onclick="addQuick('investigate')">10-50 INVESTIGATE</button>
+                    <button class="quick-btn" onclick="addQuick('felony')">10-66 FELONY</button>
+                    <button class="quick-btn" onclick="addQuick('understood')">10-4 COPY</button>
+                    <button class="quick-btn" onclick="addQuick('repeat')">10-5 REPEAT</button>
+                    <button class="quick-btn" onclick="addQuick('ignore')">10-6 IGNORE</button>
+                    <button class="quick-btn" onclick="addQuick('standby')">10-7 STANDBY</button>
+                    <button class="quick-btn" onclick="addQuick('busy')">10-8 BUSY</button>
+                    <button class="quick-btn" onclick="addQuick('undercover')">10-9 UC DUTY</button>
+                </div>
+            </div>
+
+            <div id="emergency" class="tab-content">
+                <div class="quick-btns">
+                    <button class="quick-btn emergency-btn" onclick="addQuick('emergency')">10-70 ECHO</button>
+                    <button class="quick-btn emergency-btn" onclick="addQuick('officerdown')">10-80 OFFICER DOWN</button>
+                    <button class="quick-btn emergency-btn" onclick="addQuick('code0')">CODE 0</button>
+                    <button class="quick-btn" onclick="addQuick('ambulance')">10-71 AMBULANS</button>
+                    <button class="quick-btn" onclick="addQuick('tango')">10-70 TANGO</button>
+                    <button class="quick-btn" onclick="addQuick('shots')">SHOTS FIRED</button>
+                    <button class="quick-btn" onclick="addQuick('hostage')">HOSTAGE</button>
+                    <button class="quick-btn" onclick="addQuick('robbery')">211 ROBBERY</button>
+                    <button class="quick-btn" onclick="addQuick('domestic')">415 DOMESTIC</button>
+                </div>
+            </div>
+
+            <div id="advanced" class="tab-content">
+                <div class="quick-btns">
+                    <button class="quick-btn" onclick="addQuick('mdc')">10-56 MDC</button>
+                    <button class="quick-btn" onclick="addQuick('arrest')">10-15 ARREST</button>
+                    <button class="quick-btn" onclick="addQuick('transport')">10-14 TRANSPORT</button>
+                    <button class="quick-btn" onclick="addQuick('clear')">10-98 CLEAR</button>
+                    <button class="quick-btn" onclick="addQuick('complete')">10-99 COMPLETE</button>
+                    <button class="quick-btn" onclick="addQuick('enroute')">EN ROUTE</button>
+                    <button class="quick-btn" onclick="addQuick('arrive')">ON SCENE</button>
+                    <button class="quick-btn" onclick="addQuick('disband')">DISBAND</button>
+                    <button class="quick-btn" onclick="addQuick('park')">PARK UNIT</button>
+                    <button class="quick-btn" onclick="addQuick('gather')">10-1 GATHER</button>
+                    <button class="quick-btn" onclick="addQuick('stoptransmit')">10-3 STOP TX</button>
+                    <button class="quick-btn" onclick="addQuick('reportdirect')">10-22 DIRECT</button>
+                    <button class="quick-btn" onclick="addQuick('switchch')">10-27 SWITCH CH</button>
+                    <button class="quick-btn" onclick="addQuick('crowded')">10-40 CROWDED</button>
+                    <button class="quick-btn" onclick="addQuick('illegal')">10-41 ILLEGAL ACT</button>
+                </div>
+            </div>
+
+            <div id="intel" class="tab-content">
+                <div class="quick-btns">
+                    <button class="quick-btn" onclick="addQuick('needbackup')">10-18 NEED MORE?</button>
+                    <button class="quick-btn" onclick="addQuick('statusreport')">10-21 STATUS RPT</button>
+                    <button class="quick-btn" onclick="addQuick('vehicledesc')">10-60 VEHICLE</button>
+                    <button class="quick-btn" onclick="addQuick('suspectdesc')">10-61 SUSPECT</button>
+                    <button class="quick-btn" onclick="addQuick('indanger')">10-69 IN DANGER</button>
+                    <button class="quick-btn" onclick="addQuick('divisiE')">10-88 DIV-E</button>
+                    <button class="quick-btn" onclick="addQuick('code1')">CODE 1 DANGER</button>
+                    <button class="quick-btn" onclick="addQuick('code2')">CODE 2 NON-EM</button>
+                    <button class="quick-btn" onclick="addQuick('code3')">CODE 3 EMRG</button>
+                    <button class="quick-btn" onclick="addQuick('code4')">CODE 4 SECURE</button>
+                    <button class="quick-btn" onclick="addQuick('code6')">CODE 6 INVEST</button>
+                    <button class="quick-btn" onclick="addQuick('foxtrot')">10-57 FOXTROT</button>
+                    <button class="quick-btn" onclick="addQuick('victor')">10-57 VICTOR</button>
+                    <button class="quick-btn" onclick="addQuick('training')">TRAINING</button>
+                    <button class="quick-btn" onclick="addQuick('assistTAC')">ASSIST TAC</button>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label>QUICK 10-CODES:</label><br>
+                    <button class="preset-btn" onclick="quickTenCode('10-4')">10-4 Copy</button>
+                    <button class="preset-btn" onclick="quickTenCode('10-20')">10-20 Location</button>
+                    <button class="preset-btn" onclick="quickTenCode('10-70')">10-70 Backup</button>
+                    <button class="preset-btn" onclick="quickTenCode('10-99')">10-99 Complete</button>
+                    <button class="preset-btn" onclick="quickTenCode('CODE-4')">CODE-4 Secure</button>
+                </div>
+            </div>
+
+            <div class="preset-section">
+                <label>PRESET LOCATIONS:</label><br>
+                <button class="preset-btn" onclick="setPreset('location', 'Los Santos Police Department')">LSPD</button>
+                <button class="preset-btn" onclick="setPreset('location', 'Grove Street')">Grove St</button>
+                <button class="preset-btn" onclick="setPreset('location', 'Vinewood')">Vinewood</button>
+                <button class="preset-btn" onclick="setPreset('location', 'Santa Monica Pier')">Pier</button>
+                <button class="preset-btn" onclick="setPreset('location', 'Downtown Los Santos')">Downtown</button>
+            </div>
+
+            <div class="form-group">
+                <label>QUICK CONVERT</label>
+                <textarea id="quickText" class="form-control" placeholder="Ketik pesan biasa disini untuk dikonversi ke format radio..."></textarea>
+                <button class="btn" onclick="convertText()">CONVERT TO RADIO</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="form-group">
+                <label>INPUT RADIO</label>
+                <textarea id="radioInput" class="form-control" placeholder="Pesan radio akan muncul disini..."></textarea>
+            </div>
+
+            <div class="row">
+                <button class="btn" onclick="sendRadio()">📡 KIRIM RADIO</button>
+                <button class="btn" onclick="clearAll()">🗑️ CLEAR ALL</button>
+            </div>
+
+            <div class="row">
+                <button class="btn" onclick="copyToClipboard()">📋 COPY</button>
+                <button class="btn" onclick="saveLog()">💾 SAVE LOG</button>
+            </div>
+
+            <div class="form-group">
+                <label>OUTPUT RADIO LOG</label>
+                <div id="output" class="output">📻 Radio system ready...\n🟢 Status: ONLINE\n⏰ System initialized at: [TIME]\n\n</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let radioLog = [];
+        let dispatchCounter = 1;
+
+        // Dispatch message templates
+        const dispatchTemplates = {
+            drugdeal: [
+                "Suspicious activity reported at {location}, possible drug transaction in progress",
+                "Anonymous tip received: Drug deal happening at {location}, multiple suspects observed",
+                "Undercover unit reports possible narcotics sales at {location}",
+                "Citizen reports suspicious exchange of packages at {location}"
+            ],
+            gunrunning: [
+                "Intelligence reports possible weapons trafficking at {location}",
+                "ATF tip: Illegal firearms sales suspected at {location}",
+                "Multiple armed individuals reported moving suspicious cargo at {location}",
+                "Possible gun running operation reported at {location}, exercise caution"
+            ],
+            robbery: [
+                "ROBBERY IN PROGRESS at {location}, suspects still on scene",
+                "Silent alarm activated at {location}, possible 211 in progress",
+                "Witness reports armed robbery at {location}, suspects fleeing",
+                "Store owner reports being robbed at {location}, suspects described as {suspects} {gender}"
+            ],
+            shooting: [
+                "SHOTS FIRED at {location}, multiple rounds reported",
+                "Gunfire reported at {location}, possible casualties",
+                "Drive-by shooting reported at {location}, victims down",
+                "Active shooter situation at {location}, all units respond CODE 3"
+            ],
+            kidnap: [
+                "KIDNAPPING reported at {location}, victim taken by force",
+                "Child abduction reported at {location}, AMBER alert issued",
+                "Adult kidnapping in progress at {location}, suspects armed",
+                "Witness reports person forced into {vehicle} at {location}"
+            ],
+            carjack: [
+                "CARJACKING in progress at {location}, victim threatened",
+                "Armed carjacking reported at {location}, {vehicle} stolen",
+                "Violent auto theft at {location}, suspects armed and dangerous",
+                "Victim reports being carjacked at {location}, suspects fled in {vehicle}"
+            ],
+            homicide: [
+                "HOMICIDE reported at {location}, victim down",
+                "Body discovered at {location}, possible foul play",
+                "Murder reported at {location}, secure the scene",
+                "Fatal shooting at {location}, coroner requested"
+            ],
+            assault: [
+                "ASSAULT WITH DEADLY WEAPON at {location}",
+                "Violent assault reported at {location}, victim injured",
+                "Battery with serious injuries at {location}",
+                "Armed assault in progress at {location}"
+            ],
+            theft: [
+                "THEFT reported at {location}, suspect fled on foot",
+                "Shoplifting in progress at {location}",
+                "Burglary reported at {location}, suspects may still be inside",
+                "Grand theft reported at {location}, high value items stolen"
+            ]
+        };
+
+        // Receive dispatch function
+        function receiveDispatch(type) {
+            const location = document.getElementById('location').value || getRandomLocation();
+            const vehicle = document.getElementById('vehicle').value || getRandomVehicle();
+            const color = document.getElementById('vehicleColor').value || getRandomColor();
+            const suspects = document.getElementById('suspects').value || Math.floor(Math.random() * 3) + 1;
+            const gender = document.getElementById('gender').value || getRandomGender();
+            
+            const templates = dispatchTemplates[type];
+            const template = templates[Math.floor(Math.random() * templates.length)];
+            
+            let message = template
+                .replace('{location}', location)
+                .replace('{vehicle}', color + ' ' + vehicle)
+                .replace('{suspects}', suspects)
+                .replace('{gender}', gender);
+            
+            const dispatchMessage = `📡 DISPATCH ${String(dispatchCounter).padStart(3, '0')}: ${message}. Requesting nearest units to respond CODE 2.`;
+            
+            const output = document.getElementById('output');
+            const time = new Date().toLocaleTimeString('id-ID');
+            
+            output.innerHTML += `<div class="dispatch-message">🚨 [${time}] ${dispatchMessage}</div>`;
+            output.scrollTop = output.scrollHeight;
+            
+            radioLog.push(`[${time}] DISPATCH: ${dispatchMessage}`);
+            dispatchCounter++;
+        }
+
+        // Custom dispatch function
+        function customDispatch() {
+            const crimeType = document.getElementById('crimeType').value;
+            const location = document.getElementById('location').value || getRandomLocation();
+            const vehicle = document.getElementById('vehicle').value || getRandomVehicle();
+            const color = document.getElementById('vehicleColor').value || getRandomColor();
+            const suspects = document.getElementById('suspects').value || Math.floor(Math.random() * 3) + 1;
+            const gender = document.getElementById('gender').value || getRandomGender();
+            
+            if (!crimeType) {
+                alert('⚠️ Pilih jenis kejahatan terlebih dahulu!');
+                return;
+            }
+            
+            const crimeDescriptions = {
+                '211': 'Armed robbery in progress',
+                '187': 'Homicide investigation required',
+                '245': 'Assault with deadly weapon',
+                '459': 'Burglary in progress',
+                '484': 'Petty theft reported',
+                '487': 'Grand theft reported',
+                '594': 'Vandalism in progress',
+                '10851': 'Vehicle theft reported',
+                '11350': 'Drug possession suspect',
+                '11351': 'Drug sales operation'
+            };
+            
+            const description = crimeDescriptions[crimeType];
+            const dispatchMessage = `📡 DISPATCH ${String(dispatchCounter).padStart(3, '0')}: ${crimeType} - ${description} at ${location}. Suspects: ${suspects} ${gender}. Vehicle: ${color} ${vehicle}. All units in area respond.`;
+            
+            const output = document.getElementById('output');
+            const time = new Date().toLocaleTimeString('id-ID');
+            
+            output.innerHTML += `<div class="dispatch-message">🚨 [${time}] ${dispatchMessage}</div>`;
+            output.scrollTop = output.scrollHeight;
+            
+            radioLog.push(`[${time}] DISPATCH: ${dispatchMessage}`);
+            dispatchCounter++;
+        }
+
+        // Random generators for realistic dispatch
+        function getRandomLocation() {
+            const locations = ['Grove Street', 'Vinewood', 'Downtown LS', 'Santa Monica Pier', 'Little Italy', 'Chinatown', 'Financial District', 'Industrial District'];
+            return locations[Math.floor(Math.random() * locations.length)];
+        }
+
+        function getRandomVehicle() {
+            const vehicles = ['Infernus', 'Banshee', 'Sultan', 'Elegy', 'Buffalo', 'Cheetah', 'Comet', 'Phoenix'];
+            return vehicles[Math.floor(Math.random() * vehicles.length)];
+        }
+
+        function getRandomColor() {
+            const colors = ['Black', 'White', 'Red', 'Blue', 'Silver', 'Green', 'Yellow', 'Gray'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function getRandomGender() {
+            const genders = ['IC1 Male', 'IC1 Female', 'IC2 Male', 'IC2 Female', 'IC3 Male', 'IC3 Female'];
+            return genders[Math.floor(Math.random() * genders.length)];
+        }
+
+        // Update waktu
+        function updateTime() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('id-ID');
+            document.getElementById('time').textContent = time;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Set preset values
+        function setPreset(field, value) {
+            document.getElementById(field).value = value;
+        }
+
+        // Enhanced convert text function
+        function convertText() {
+            const text = document.getElementById('quickText').value;
+            const unit = document.getElementById('unit').value || 'UNIT-01';
+            const location = document.getElementById('location').value || 'UNKNOWN';
+            const vehicle = document.getElementById('vehicle').value || 'unknown vehicle';
+            const color = document.getElementById('vehicleColor').value || 'unknown color';
+            const suspects = document.getElementById('suspects').value || '1';
+            const gender = document.getElementById('gender').value || 'unknown';
+            
+            if (!text) {
+                alert('⚠️ Masukkan teks terlebih dahulu!');
+                return;
+            }
+
+            let radio = '/r ' + unit + ' ';
+            const lowerText = text.toLowerCase();
+
+            // Enhanced conversion logic
+            if (lowerText.includes('backup') || lowerText.includes('bantuan')) {
+                radio += 'requesting 10-70 backup at 10-20 ' + location + ', over.';
+            }
+            else if (lowerText.includes('kejar') || lowerText.includes('pursuit') || lowerText.includes('chase')) {
+                radio += '10-57 VICTOR pursuit in progress, 10-60 ' + color + ' ' + vehicle + ', suspects: ' + suspects + ' ' + gender + ', 10-20 ' + location + ', requesting backup CODE 3, over.';
+            }
+            else if (lowerText.includes('tilang') || lowerText.includes('traffic') || lowerText.includes('stop')) {
+                radio += 'performing 10-55 on 10-60 ' + color + ' ' + vehicle + ' with ' + suspects + ' occupants, 10-20 ' + location + ', CODE 4, over.';
+            }
+            else if (lowerText.includes('darurat') || lowerText.includes('emergency') || lowerText.includes('help')) {
+                radio += '10-70 ECHO! Emergency backup needed at 10-20 ' + location + ', requesting all available units CODE 3, over!';
+            }
+            else if (lowerText.includes('ambulans') || lowerText.includes('medis') || lowerText.includes('injured')) {
+                radio += 'requesting 10-71 ambulance at 10-20 ' + location + ', possible injuries, over.';
+            }
+            else if (lowerText.includes('istirahat') || lowerText.includes('break') || lowerText.includes('makan')) {
+                radio += 'reporting CODE-7 at 10-20 ' + location + ', over.';
+            }
+            else if (lowerText.includes('status') || lowerText.includes('laporan')) {
+                radio += '10-21 status report, currently 10-20 ' + location + ', over.';
+            }
+            else if (lowerText.includes('tangkap') || lowerText.includes('arrest')) {
+                radio += '10-15 suspect in custody, ' + suspects + ' ' + gender + ' arrested at 10-20 ' + location + ', over.';
+            }
+            else if (lowerText.includes('tembakan') || lowerText.includes('shots') || lowerText.includes('gunfire')) {
+                radio += 'SHOTS FIRED! Multiple rounds heard at 10-20 ' + location + ', requesting 10-70 ECHO backup immediately, over!';
+            }
+            else if (lowerText.includes('kecelakaan') || lowerText.includes('accident') || lowerText.includes('crash')) {
+                radio += 'traffic accident reported at 10-20 ' + location + ', requesting 10-71 ambulance and traffic control, over.';
+            }
+            else if (lowerText.includes('perampokan') || lowerText.includes('robbery') || lowerText.includes('rampok')) {
+                radio += '211 robbery in progress at 10-20 ' + location + ', suspects: ' + suspects + ' ' + gender + ', requesting immediate backup CODE 3, over.';
+            }
+            else if (lowerText.includes('investigasi') || lowerText.includes('investigate') || lowerText.includes('periksa')) {
+                radio += '10-50 out of vehicle for investigation at 10-20 ' + location + ', will advise, over.';
+            }
+            else if (lowerText.includes('selesai') || lowerText.includes('aman') || lowerText.includes('clear')) {
+                radio += 'CODE 4, situation under control at 10-20 ' + location + ', 10-98 no further assistance needed, over.';
+            }
+            else if (lowerText.includes('narkoba') || lowerText.includes('drugs') || lowerText.includes('dealing')) {
+                radio += '11351 drug sales reported at 10-20 ' + location + ', requesting narcotics unit and backup, over.';
+            }
+            else if (lowerText.includes('senjata') || lowerText.includes('weapon') || lowerText.includes('gun')) {
+                radio += 'illegal weapons activity reported at 10-20 ' + location + ', requesting ATF assistance and backup, over.';
+            }
+            else if (lowerText.includes('penculikan') || lowerText.includes('kidnap') || lowerText.includes('culik')) {
+                radio += 'kidnapping reported at 10-20 ' + location + ', suspects: ' + suspects + ' ' + gender + ', requesting immediate backup CODE 3, over.';
+            }
+            else if (lowerText.includes('pembunuhan') || lowerText.includes('murder') || lowerText.includes('homicide')) {
+                radio += '187 homicide at 10-20 ' + location + ', requesting detectives and coroner, secure the scene, over.';
+            }
+            else if (lowerText.includes('transaksi') || lowerText.includes('deal') || lowerText.includes('transaction')) {
+                radio += 'suspicious transaction activity at 10-20 ' + location + ', possible illegal operation, requesting surveillance, over.';
+            }
+            else {
+                radio += text + ', 10-20 ' + location + ', over.';
+            }
+
+            document.getElementById('radioInput').value = radio;
+            document.getElementById('quickText').value = '';
+        }
+
+        // Enhanced quick commands
+        function addQuick(type) {
+            const unit = document.getElementById('unit').value || 'UNIT-01';
+            const badge = document.getElementById('badge').value || 'PD-001';
+            const location = document.getElementById('location').value || 'UNKNOWN';
+            const vehicle = document.getElementById('vehicle').value || 'unknown vehicle';
+            const color = document.getElementById('vehicleColor').value || 'unknown color';
+            const suspects = document.getElementById('suspects').value || '1';
+            const gender = document.getElementById('gender').value || 'unknown';
+            let radio = '';
+
+            switch(type) {
+                case 'backup':
+                    radio = '/r ' + unit + ' requesting 10-70 backup at 10-20 ' + location + ', over.';
+                    break;
+                case 'pursuit':
+                    radio = '/r ' + unit + ' 10-57 VICTOR pursuit in progress, 10-60 ' + color + ' ' + vehicle + ', suspects: ' + suspects + ' ' + gender + ', 10-20 ' + location + ', requesting backup CODE 3, over.';
+                    break;
+                case 'traffic':
+                    radio = '/r ' + unit + ' performing 10-55 on 10-60 ' + color + ' ' + vehicle + ' with ' + suspects + ' occupants, 10-20 ' + location + ', CODE 4, over.';
+                    break;
+                case 'emergency':
+                    radio = '/r ' + unit + ' 10-70 ECHO! Emergency backup needed at 10-20 ' + location + ', all available units respond CODE 3, over!';
+                    break;
+                case 'officerdown':
+                    radio = '/r ' + unit + ' 10-80! OFFICER DOWN at 10-20 ' + location + '! Requesting immediate 10-71 ambulance and 10-70 ECHO backup, over!';
+                    break;
+                case 'code0':
+                    radio = '/r DISPATCH, ' + unit + ' declaring CODE 0 at 10-20 ' + location + '! All units respond immediately, over!';
+                    break;
+                case 'ambulance':
+                    radio = '/r ' + unit + ' requesting 10-71 ambulance at 10-20 ' + location + ', possible injuries reported, over.';
+                    break;
+                case 'tango':
+                    radio = '/r ' + unit + ' requesting 10-70 TANGO, need Divisi-E at 10-20 ' + location + ', over.';
+                    break;
+                case 'shots':
+                    radio = '/r ' + unit + ' SHOTS FIRED! Multiple rounds at 10-20 ' + location + ', requesting 10-70 ECHO backup immediately, over!';
+                    break;
+                case 'hostage':
+                    radio = '/r ' + unit + ' possible hostage situation at 10-20 ' + location + ', requesting negotiator and SWAT team, perimeter needed, over.';
+                    break;
+                case 'robbery':
+                    radio = '/r ' + unit + ' 211 robbery in progress at 10-20 ' + location + ', suspects: ' + suspects + ' ' + gender + ', requesting immediate backup CODE 3, over.';
+                    break;
+                case 'domestic':
+                    radio = '/r ' + unit + ' 415 domestic disturbance at 10-20 ' + location + ', requesting backup for officer safety, over.';
+                    break;
+                case 'status1':
+                    radio = '/r ' + unit + ' reporting STATUS 1, going off duty, 10-20 ' + location + ', over.';
+                    break;
+                case 'status2':
+                    radio = '/r ' + unit + ' reporting STATUS 2, coming on duty, 10-20 ' + location + ', ready for assignment, over.';
+                    break;
+                case 'break':
+                    radio = '/r ' + unit + ' reporting CODE-7 break time at 10-20 ' + location + ', will be unavailable for calls, over.';
+                    break;
+                case 'teamup':
+                    radio = '/r ' + unit + ' requesting team up for patrol, any available unit for partnership at 10-20 ' + location + ', over.';
+                    break;
+                case 'investigate':
+                    radio = '/r ' + unit + ' 10-50 out of vehicle for investigation at 10-20 ' + location + ', will advise further, over.';
+                    break;
+                case 'felony':
+                    radio = '/r ' + unit + ' 10-66 felony stop on 10-60 ' + color + ' ' + vehicle + ', suspects: ' + suspects + ' ' + gender + ', 10-20 ' + location + ', requesting backup, over.';
+                    break;
+                case 'mdc':
+                    radio = '/r ' + unit + ' performing 10-56 computer check on 10-60 ' + color + ' ' + vehicle + ', 10-20 ' + location + ', stand by, over.';
+                    break;
+                case 'arrest':
+                    radio = '/r ' + unit + ' 10-15 suspect in custody, ' + suspects + ' ' + gender + ' arrested at 10-20 ' + location + ', transporting to station, over.';
+                    break;
+                case 'transport':
+                    radio = '/r ' + unit + ' 10-14 transporting suspect to station from 10-20 ' + location + ', ETA 10 minutes, over.';
+                    break;
+                case 'clear':
+                    radio = '/r ' + unit + ' 10-98 no further assistance needed at 10-20 ' + location + ', returning to patrol, over.';
+                    break;
+                case 'complete':
+                    radio = '/r ' + unit + ' 10-99 situation complete at 10-20 ' + location + ', CODE 4, resuming patrol, over.';
+                    break;
+                case 'enroute':
+                    radio = '/r ' + unit + ' en route to 10-20 ' + location + ', ETA 5 minutes, over.';
+                    break;
+                case 'arrive':
+                    radio = '/r ' + unit + ' on scene at 10-20 ' + location + ', beginning investigation, over.';
+                    break;
+                case 'disband':
+                    radio = '/r ' + unit + ' has been disbanded and unit returned to motor pool, ' + badge + ' going off duty, over.';
+                    break;
+                case 'park':
+                    radio = '/r ' + unit + ' properly parked at station, unit secured for end of shift, over.';
+                    break;
+                case 'understood':
+                    radio = '/r ' + unit + ' 10-4, message understood, over.';
+                    break;
+                case 'repeat':
+                    radio = '/r ' + unit + ' 10-5, please repeat last transmission, over.';
+                    break;
+                case 'ignore':
+                    radio = '/r ' + unit + ' 10-6, disregard last transmission, over.';
+                    break;
+                case 'standby':
+                    radio = '/r ' + unit + ' 10-7, standing by and ready for assignment, over.';
+                    break;
+                case 'busy':
+                    radio = '/r ' + unit + ' 10-8, currently busy with assignment at 10-20 ' + location + ', over.';
+                    break;
+                case 'undercover':
+                    radio = '/r ' + unit + ' 10-9, engaged in undercover detective work, radio silence requested, over.';
+                    break;
+                case 'gather':
+                    radio = '/r ' + unit + ' 10-1, requesting all units to gather at 10-20 ' + location + ', over.';
+                    break;
+                case 'stoptransmit':
+                    radio = '/r ' + unit + ' 10-3, stop transmission on this frequency, over.';
+                    break;
+                case 'reportdirect':
+                    radio = '/r ' + unit + ' 10-22, requesting direct report to supervisor at 10-20 ' + location + ', over.';
+                    break;
+                case 'switchch':
+                    radio = '/r ' + unit + ' 10-27, switching to tactical channel, over.';
+                    break;
+                case 'crowded':
+                    radio = '/r ' + unit + ' 10-40, large crowd at 10-20 ' + location + ', requesting crowd control, over.';
+                    break;
+                case 'illegal':
+                    radio = '/r ' + unit + ' 10-41, suspicious illegal activity observed at 10-20 ' + location + ', investigating, over.';
+                    break;
+                case 'needbackup':
+                    radio = '/r ' + unit + ' 10-18, do I need additional backup at 10-20 ' + location + '? over.';
+                    break;
+                case 'statusreport':
+                    radio = '/r ' + unit + ' 10-21, requesting status report from all units in sector, over.';
+                    break;
+                case 'vehicledesc':
+                    radio = '/r ' + unit + ' 10-60 vehicle description: ' + color + ' ' + vehicle + ' with ' + suspects + ' occupants, 10-20 ' + location + ', over.';
+                    break;
+                case 'suspectdesc':
+                    radio = '/r ' + unit + ' 10-61 suspect description: ' + suspects + ' ' + gender + ', last seen at 10-20 ' + location + ', over.';
+                    break;
+                case 'indanger':
+                    radio = '/r ' + unit + ' 10-69, I am in danger but cannot communicate openly, send backup to 10-20 ' + location + ', over.';
+                    break;
+                case 'divisiE':
+                    radio = '/r ' + unit + ' 10-88, requesting all Divisi-E units to assemble at 10-20 ' + location + ', over.';
+                    break;
+                case 'code1':
+                    radio = '/r ' + unit + ' CODE 1, dangerous situation at 10-20 ' + location + ', exercise caution, over.';
+                    break;
+                case 'code2':
+                    radio = '/r ' + unit + ' responding CODE 2 to 10-20 ' + location + ', non-emergency response, over.';
+                    break;
+                case 'code3':
+                    radio = '/r ' + unit + ' responding CODE 3 to 10-20 ' + location + ', emergency response with lights and sirens, over.';
+                    break;
+                case 'code4':
+                    radio = '/r ' + unit + ' CODE 4 at 10-20 ' + location + ', situation under control, no further assistance needed, over.';
+                    break;
+                case 'code6':
+                    radio = '/r ' + unit + ' CODE 6 at 10-20 ' + location + ', out of vehicle for investigation, over.';
+                    break;
+                case 'foxtrot':
+                    radio = '/r ' + unit + ' 10-57 FOXTROT pursuit on foot, suspects: ' + suspects + ' ' + gender + ', 10-20 ' + location + ', requesting backup, over.';
+                    break;
+                case 'victor':
+                    radio = '/r ' + unit + ' 10-57 VICTOR vehicle pursuit, 10-60 ' + color + ' ' + vehicle + ', 10-20 ' + location + ', requesting backup CODE 3, over.';
+                    break;
+                case 'training':
+                    radio = '/r ' + unit + ' reporting CODE-7 at 10-20 ' + location + ' for weapons training, over.';
+                    break;
+                case 'assistTAC':
+                    radio = '/r ' + unit + ' requesting permission for assisting TAC unit, over.';
+                    break;
+            }
+
+            document.getElementById('radioInput').value = radio;
+        }
+
+        // Quick 10-code function
+        function quickTenCode(code) {
+            const unit = document.getElementById('unit').value || 'UNIT-01';
+            const location = document.getElementById('location').value || 'current location';
+            let radio = '';
+            
+            switch(code) {
+                case '10-4':
+                    radio = '/r ' + unit + ' 10-4, copy that, over.';
+                    break;
+                case '10-20':
+                    radio = '/r ' + unit + ' 10-20 ' + location + ', over.';
+                    break;
+                case '10-70':
+                    radio = '/r ' + unit + ' requesting 10-70 backup at 10-20 ' + location + ', over.';
+                    break;
+                case '10-99':
+                    radio = '/r ' + unit + ' 10-99, situation complete at 10-20 ' + location + ', over.';
+                    break;
+                case 'CODE-4':
+                    radio = '/r ' + unit + ' CODE 4, all secure at 10-20 ' + location + ', over.';
+                    break;
+            }
+            
+            document.getElementById('radioInput').value = radio;
+        }
+
+        // Enhanced send radio function
+        function sendRadio() {
+            const input = document.getElementById('radioInput').value;
+            const output = document.getElementById('output');
+            const time = new Date().toLocaleTimeString('id-ID');
+            
+            if (!input) {
+                alert('⚠️ Tidak ada pesan radio untuk dikirim!');
+                return;
+            }
+            
+            const logEntry = '[' + time + '] ' + input;
+            radioLog.push(logEntry);
+            
+            output.textContent += '📡 ' + logEntry + '\n\n';
+            output.scrollTop = output.scrollHeight;
+            document.getElementById('radioInput').value = '';
+        }
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            const output = document.getElementById('output');
+            navigator.clipboard.writeText(output.textContent).then(function() {
+                alert('📋 Radio log berhasil di-copy!');
+            });
+        }
+
+        // Save log
+        function saveLog() {
+            const logData = radioLog.join('\n');
+            const blob = new Blob([logData], {type: 'text/plain'});
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'radio_log_' + new Date().toISOString().slice(0,10) + '.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Enhanced clear function
+        function clearAll() {
+            if(confirm('🗑️ Hapus semua data radio log?')) {
+                document.getElementById('radioInput').value = '';
+                document.getElementById('output').textContent = '📻 Radio system cleared...\n🟢 Status: ONLINE\n⏰ Cleared at: ' + new Date().toLocaleTimeString('id-ID') + '\n\n';
+                document.getElementById('quickText').value = '';
+                radioLog = [];
+            }
+        }
+
+        // Initialize
+        document.getElementById('output').textContent = document.getElementById('output').textContent.replace('[TIME]', new Date().toLocaleTimeString('id-ID'));
+    </script>
+</body>
+</html>
